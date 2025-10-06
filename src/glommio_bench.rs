@@ -19,7 +19,7 @@ pub fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
             for i in 0..operations {
                 let start = Instant::now();
 
-                let file = DmaFile::create(format!("{}.{}", file_path, i)).await.unwrap();
+                let file = DmaFile::create(format!("{file_path}.{i}")).await.unwrap();
                 let mut writer = DmaStreamWriterBuilder::new(file).build();
 
                 let data = vec![i as u8; 4096];
@@ -32,7 +32,7 @@ pub fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
             for i in 0..operations {
                 let start = Instant::now();
 
-                let file = DmaFile::open(format!("{}.{}", file_path, i)).await.unwrap();
+                let file = DmaFile::open(format!("{file_path}.{i}")).await.unwrap();
                 let _content = file.read_at(0, 4096).await.unwrap();
                 file.close().await.unwrap();
 
@@ -41,7 +41,7 @@ pub fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
 
             // Cleanup
             for i in 0..operations {
-                let _ = std::fs::remove_file(format!("{}.{}", file_path, i));
+                let _ = std::fs::remove_file(format!("{file_path}.{i}"));
             }
 
             collector.finalize(
@@ -50,9 +50,9 @@ pub fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
                 operations * 2, // read + write
             )
         })
-        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {:?}", e))?;
+        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {:?}", e))
+    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 pub fn cpu_bound_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -78,9 +78,9 @@ pub fn cpu_bound_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> 
                 operations,
             )
         })
-        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {:?}", e))?;
+        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {:?}", e))
+    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 pub fn task_spawning_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -105,9 +105,9 @@ pub fn task_spawning_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetri
                 operations,
             )
         })
-        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {:?}", e))?;
+        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {:?}", e))
+    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -124,7 +124,7 @@ pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetr
                 // Mix of I/O and CPU
                 if i % 2 == 0 {
                     // I/O operation
-                    let file = DmaFile::create(format!("{}.{}", file_path, i)).await.unwrap();
+                    let file = DmaFile::create(format!("{file_path}.{i}")).await.unwrap();
                     let mut writer = DmaStreamWriterBuilder::new(file).build();
                     let data = vec![i as u8; 1024*1024];
                     writer.write_all(&data).await.unwrap();
@@ -140,7 +140,7 @@ pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetr
 
             // Cleanup
             for i in (0..operations).step_by(2) {
-                let _ = std::fs::remove_file(format!("{}.{}", file_path, i));
+                let _ = std::fs::remove_file(format!("{file_path}.{i}"));
             }
 
             collector.finalize(
@@ -149,9 +149,9 @@ pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetr
                 operations,
             )
         })
-        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {:?}", e))?;
+        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {:?}", e))
+    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 fn fibonacci(n: u64) -> u64 {
@@ -205,9 +205,9 @@ pub fn network_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics>
                 operations,
             )
         })
-        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {:?}", e))?;
+        .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {:?}", e))
+    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 async fn handle_connection(mut stream: TcpStream) {

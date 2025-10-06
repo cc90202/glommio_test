@@ -72,7 +72,7 @@ fn main() -> Result<()> {
 }
 
 fn run_file_io(operations: u64, export: Option<String>) -> Result<()> {
-    println!("Running File I/O benchmark with {} operations...", operations);
+    println!("Running File I/O benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::file_io_benchmark(operations)?;
     let tokio_result = tokio::runtime::Runtime::new()?.block_on(
@@ -89,7 +89,7 @@ fn run_file_io(operations: u64, export: Option<String>) -> Result<()> {
 }
 
 fn run_cpu_bound(operations: u64, export: Option<String>) -> Result<()> {
-    println!("Running CPU-bound benchmark with {} operations...", operations);
+    println!("Running CPU-bound benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::cpu_bound_benchmark(operations)?;
     let tokio_result = tokio::runtime::Runtime::new()?.block_on(
@@ -106,7 +106,7 @@ fn run_cpu_bound(operations: u64, export: Option<String>) -> Result<()> {
 }
 
 fn run_task_spawn(operations: u64, export: Option<String>) -> Result<()> {
-    println!("Running task spawning benchmark with {} operations...", operations);
+    println!("Running task spawning benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::task_spawning_benchmark(operations)?;
     let tokio_result = tokio::runtime::Runtime::new()?.block_on(
@@ -123,7 +123,7 @@ fn run_task_spawn(operations: u64, export: Option<String>) -> Result<()> {
 }
 
 fn run_mixed(operations: u64, export: Option<String>) -> Result<()> {
-    println!("Running mixed workload benchmark with {} operations...", operations);
+    println!("Running mixed workload benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::mixed_workload_benchmark(operations)?;
     let tokio_result = tokio::runtime::Runtime::new()?.block_on(
@@ -140,7 +140,7 @@ fn run_mixed(operations: u64, export: Option<String>) -> Result<()> {
 }
 
 fn run_network_io(operations: u64, export: Option<String>) -> Result<()> {
-    println!("Running network I/O benchmark with {} operations...", operations);
+    println!("Running network I/O benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::network_io_benchmark(operations)?;
     let tokio_result = tokio::runtime::Runtime::new()?.block_on(
@@ -163,7 +163,7 @@ fn export_results(path: &str, glommio: &BenchmarkMetrics, tokio: &BenchmarkMetri
     });
 
     std::fs::write(path, serde_json::to_string_pretty(&results)?)?;
-    println!("Results exported to {}", path);
+    println!("Results exported to {path}");
 
     Ok(())
 }

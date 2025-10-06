@@ -12,7 +12,7 @@ pub async fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetri
     for i in 0..operations {
         let start = Instant::now();
 
-        let mut file = File::create(format!("{}.{}", file_path, i)).await?;
+        let mut file = File::create(format!("{file_path}.{i}")).await?;
         let data = vec![i as u8; 4096];
         file.write_all(&data).await?;
         file.flush().await?;
@@ -24,7 +24,7 @@ pub async fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetri
     for i in 0..operations {
         let start = Instant::now();
 
-        let mut file = File::open(format!("{}.{}", file_path, i)).await?;
+        let mut file = File::open(format!("{file_path}.{i}")).await?;
         let mut buffer = vec![0u8; 4096];
         file.read_exact(&mut buffer).await?;
 
@@ -33,7 +33,7 @@ pub async fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetri
 
     // Cleanup
     for i in 0..operations {
-        let _ = tokio::fs::remove_file(format!("{}.{}", file_path, i)).await;
+        let _ = tokio::fs::remove_file(format!("{file_path}.{i}")).await;
     }
 
     Ok(collector.finalize(
@@ -96,7 +96,7 @@ pub async fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<Benchma
         // Mix of I/O and CPU
         if i % 2 == 0 {
             // I/O operation
-            let mut file = File::create(format!("{}.{}", file_path, i)).await?;
+            let mut file = File::create(format!("{file_path}.{i}")).await?;
             let data = vec![i as u8; 1024 * 1024];
             file.write_all(&data).await?;
             file.flush().await?;
@@ -112,7 +112,7 @@ pub async fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<Benchma
 
     // Cleanup
     for i in (0..operations).step_by(2) {
-        let _ = tokio::fs::remove_file(format!("{}.{}", file_path, i)).await;
+        let _ = tokio::fs::remove_file(format!("{file_path}.{i}")).await;
     }
 
     Ok(collector.finalize(

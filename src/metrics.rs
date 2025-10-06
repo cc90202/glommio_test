@@ -141,8 +141,8 @@ impl BenchmarkMetrics {
         let winner = if speedup > 1.0 { "Glommio" } else { "Tokio" };
         let ratio = if speedup > 1.0 { speedup } else { 1.0 / speedup };
 
-        let winner_text = format!("Winner: {} ({:.2}x faster)", winner, ratio);
-        println!("║ {:<60}  ║", winner_text);
+        let winner_text = format!("Winner: {winner} ({ratio:.2}x faster)");
+        println!("║ {winner_text:<60}  ║");
         println!("╚═══════════════════════════════════════════════════════════════╝\n");
     }
 
