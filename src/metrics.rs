@@ -146,6 +146,7 @@ impl BenchmarkMetrics {
         println!("╚═══════════════════════════════════════════════════════════════╝\n");
     }
 
+    #[allow(dead_code)]
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).unwrap()
     }
