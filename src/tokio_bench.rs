@@ -1,8 +1,8 @@
+use crate::metrics::{BenchmarkMetrics, MetricsCollector};
+use std::time::Instant;
 use tokio::fs::File;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
-use std::time::Instant;
-use crate::metrics::{BenchmarkMetrics, MetricsCollector};
 
 pub async fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
     let mut collector = MetricsCollector::new();
@@ -53,7 +53,8 @@ pub async fn cpu_bound_benchmark(operations: u64) -> anyhow::Result<BenchmarkMet
             // CPU-bound work: calculate fibonacci
             let n = 30 + (i % 10);
             fibonacci(n)
-        }).await?;
+        })
+        .await?;
 
         collector.record_latency(start.elapsed());
     }
@@ -74,16 +75,13 @@ pub async fn task_spawning_benchmark(operations: u64) -> anyhow::Result<Benchmar
         tokio::spawn(async {
             // Minimal async work
             tokio::time::sleep(std::time::Duration::from_micros(1)).await;
-        }).await?;
+        })
+        .await?;
 
         collector.record_latency(start.elapsed());
     }
 
-    Ok(collector.finalize(
-        "Task Spawning".to_string(),
-        "Tokio".to_string(),
-        operations,
-    ))
+    Ok(collector.finalize("Task Spawning".to_string(), "Tokio".to_string(), operations))
 }
 
 pub async fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -102,9 +100,7 @@ pub async fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<Benchma
             file.flush().await?;
         } else {
             // CPU operation
-            tokio::task::spawn_blocking(move || {
-                fibonacci(25)
-            }).await?;
+            tokio::task::spawn_blocking(move || fibonacci(25)).await?;
         }
 
         collector.record_latency(start.elapsed());
@@ -163,11 +159,7 @@ pub async fn network_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMe
         collector.record_latency(start.elapsed());
     }
 
-    Ok(collector.finalize(
-        "Network I/O".to_string(),
-        "Tokio".to_string(),
-        operations,
-    ))
+    Ok(collector.finalize("Network I/O".to_string(), "Tokio".to_string(), operations))
 }
 
 async fn handle_connection(mut stream: TcpStream) {

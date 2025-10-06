@@ -1,11 +1,11 @@
+use crate::metrics::{BenchmarkMetrics, MetricsCollector};
+use futures_lite::io::{AsyncReadExt, AsyncWriteExt};
 use glommio::{
     io::{DmaFile, DmaStreamWriterBuilder},
     net::{TcpListener, TcpStream},
     LocalExecutorBuilder,
 };
 use std::time::Instant;
-use futures_lite::io::{AsyncReadExt, AsyncWriteExt};
-use crate::metrics::{BenchmarkMetrics, MetricsCollector};
 
 pub fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
     use futures_lite::io::AsyncWriteExt;
@@ -52,7 +52,8 @@ pub fn file_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
         })
         .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
+    ex.join()
+        .map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 pub fn cpu_bound_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -67,7 +68,8 @@ pub fn cpu_bound_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> 
                     // CPU-bound work: calculate fibonacci
                     let n = 30 + (i % 10);
                     let _ = fibonacci(n);
-                }).await;
+                })
+                .await;
 
                 collector.record_latency(start.elapsed());
             }
@@ -80,7 +82,8 @@ pub fn cpu_bound_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> 
         })
         .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
+    ex.join()
+        .map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 pub fn task_spawning_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -94,7 +97,8 @@ pub fn task_spawning_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetri
                 glommio::spawn_local(async {
                     // Minimal async work
                     glommio::timer::sleep(std::time::Duration::from_micros(1)).await;
-                }).await;
+                })
+                .await;
 
                 collector.record_latency(start.elapsed());
             }
@@ -107,7 +111,8 @@ pub fn task_spawning_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetri
         })
         .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
+    ex.join()
+        .map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics> {
@@ -126,13 +131,14 @@ pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetr
                     // I/O operation
                     let file = DmaFile::create(format!("{file_path}.{i}")).await.unwrap();
                     let mut writer = DmaStreamWriterBuilder::new(file).build();
-                    let data = vec![i as u8; 1024*1024];
+                    let data = vec![i as u8; 1024 * 1024];
                     writer.write_all(&data).await.unwrap();
                 } else {
                     // CPU operation
                     glommio::spawn_local(async move {
                         let _ = fibonacci(25);
-                    }).await;
+                    })
+                    .await;
                 }
 
                 collector.record_latency(start.elapsed());
@@ -151,7 +157,8 @@ pub fn mixed_workload_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetr
         })
         .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
+    ex.join()
+        .map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 fn fibonacci(n: u64) -> u64 {
@@ -176,7 +183,8 @@ pub fn network_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics>
                     if let Ok(stream) = listener.accept().await {
                         glommio::spawn_local(async move {
                             handle_connection(stream).await;
-                        }).detach();
+                        })
+                        .detach();
                     }
                 }
             });
@@ -199,15 +207,12 @@ pub fn network_io_benchmark(operations: u64) -> anyhow::Result<BenchmarkMetrics>
                 collector.record_latency(start.elapsed());
             }
 
-            collector.finalize(
-                "Network I/O".to_string(),
-                "Glommio".to_string(),
-                operations,
-            )
+            collector.finalize("Network I/O".to_string(), "Glommio".to_string(), operations)
         })
         .map_err(|e| anyhow::anyhow!("Glommio spawn error: {e:?}"))?;
 
-    ex.join().map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
+    ex.join()
+        .map_err(|e| anyhow::anyhow!("Glommio join error: {e:?}"))
 }
 
 async fn handle_connection(mut stream: TcpStream) {

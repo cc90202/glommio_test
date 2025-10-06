@@ -1,6 +1,6 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion, BenchmarkId, BatchSize};
-use glommio::LocalExecutorBuilder;
+use criterion::{black_box, criterion_group, criterion_main, BatchSize, BenchmarkId, Criterion};
 use futures_lite::io::AsyncWriteExt;
+use glommio::LocalExecutorBuilder;
 
 fn glommio_file_io(c: &mut Criterion) {
     let mut group = c.benchmark_group("file_io");
@@ -22,7 +22,9 @@ fn glommio_file_io(c: &mut Criterion) {
                             use glommio::io::{DmaFile, DmaStreamWriterBuilder};
 
                             for i in 0..size {
-                                let file = DmaFile::create(format!("/tmp/bench_glommio_{}.dat", i)).await.unwrap();
+                                let file = DmaFile::create(format!("/tmp/bench_glommio_{}.dat", i))
+                                    .await
+                                    .unwrap();
                                 let mut writer = DmaStreamWriterBuilder::new(file).build();
                                 let data = vec![0u8; 4096];
                                 writer.write_all(&data).await.unwrap();
@@ -30,7 +32,8 @@ fn glommio_file_io(c: &mut Criterion) {
 
                             // Cleanup
                             for i in 0..size {
-                                let _ = std::fs::remove_file(format!("/tmp/bench_glommio_{}.dat", i));
+                                let _ =
+                                    std::fs::remove_file(format!("/tmp/bench_glommio_{}.dat", i));
                             }
                         })
                         .unwrap()
@@ -62,7 +65,9 @@ fn tokio_file_io(c: &mut Criterion) {
                         use tokio::io::AsyncWriteExt;
 
                         for i in 0..size {
-                            let mut file = File::create(format!("/tmp/bench_tokio_{}.dat", i)).await.unwrap();
+                            let mut file = File::create(format!("/tmp/bench_tokio_{}.dat", i))
+                                .await
+                                .unwrap();
                             let data = vec![0u8; 4096];
                             file.write_all(&data).await.unwrap();
                             file.flush().await.unwrap();
@@ -70,7 +75,8 @@ fn tokio_file_io(c: &mut Criterion) {
 
                         // Cleanup
                         for i in 0..size {
-                            let _ = tokio::fs::remove_file(format!("/tmp/bench_tokio_{}.dat", i)).await;
+                            let _ =
+                                tokio::fs::remove_file(format!("/tmp/bench_tokio_{}.dat", i)).await;
                         }
                     });
                 },
@@ -102,7 +108,8 @@ fn glommio_task_spawn(c: &mut Criterion) {
                             for _ in 0..size {
                                 glommio::spawn_local(async {
                                     black_box(42);
-                                }).await;
+                                })
+                                .await;
                             }
                         })
                         .unwrap()

@@ -47,7 +47,11 @@ impl MetricsCollector {
     }
 
     fn get_cpu_usage(system: &System) -> f64 {
-        system.cpus().iter().map(|cpu| cpu.cpu_usage() as f64).sum::<f64>()
+        system
+            .cpus()
+            .iter()
+            .map(|cpu| cpu.cpu_usage() as f64)
+            .sum::<f64>()
             / system.cpus().len() as f64
     }
 
@@ -58,7 +62,12 @@ impl MetricsCollector {
         let throughput = operations as f64 / duration.as_secs_f64();
 
         let cpu_usage = Self::get_cpu_usage(&self.system) - self.initial_cpu;
-        let memory_diff = (self.system.used_memory().saturating_sub(self.initial_memory)) as f64 / 1024.0 / 1024.0;
+        let memory_diff = (self
+            .system
+            .used_memory()
+            .saturating_sub(self.initial_memory)) as f64
+            / 1024.0
+            / 1024.0;
 
         // Calculate latency percentiles
         self.latencies.sort();
@@ -66,7 +75,11 @@ impl MetricsCollector {
 
         let latency_avg = if !self.latencies.is_empty() {
             Duration::from_nanos(
-                self.latencies.iter().map(|d| d.as_nanos() as u64).sum::<u64>() / len as u64
+                self.latencies
+                    .iter()
+                    .map(|d| d.as_nanos() as u64)
+                    .sum::<u64>()
+                    / len as u64,
             )
         } else {
             Duration::from_nanos(0)
@@ -126,20 +139,56 @@ impl BenchmarkMetrics {
         println!("╠═══════════════════════════════════════════════════════════════╣");
         println!("║ Metric                │  Glommio           │  Tokio           ║");
         println!("╠═══════════════════════════════════════════════════════════════╣");
-        println!("║ Duration              │ {:>17} │ {:>17} ║", format_duration(glommio.duration), format_duration(tokio.duration));
-        println!("║ Operations            │ {:>17} │ {:>17} ║", glommio.operations, tokio.operations);
-        println!("║ Throughput (ops/s)    │ {:>17.2} │ {:>17.2} ║", glommio.throughput, tokio.throughput);
-        println!("║ Latency Avg           │ {:>17} │ {:>17} ║", format_duration(glommio.latency_avg), format_duration(tokio.latency_avg));
-        println!("║ Latency P50           │ {:>17} │ {:>17} ║", format_duration(glommio.latency_p50), format_duration(tokio.latency_p50));
-        println!("║ Latency P95           │ {:>17} │ {:>17} ║", format_duration(glommio.latency_p95), format_duration(tokio.latency_p95));
-        println!("║ Latency P99           │ {:>17} │ {:>17} ║", format_duration(glommio.latency_p99), format_duration(tokio.latency_p99));
-        println!("║ CPU Usage (%)         │ {:>17.2} │ {:>17.2} ║", glommio.cpu_usage_percent, tokio.cpu_usage_percent);
-        println!("║ Memory Δ (MB)         │ {:>17.2} │ {:>17.2} ║", glommio.memory_mb, tokio.memory_mb);
+        println!(
+            "║ Duration              │ {:>17} │ {:>17} ║",
+            format_duration(glommio.duration),
+            format_duration(tokio.duration)
+        );
+        println!(
+            "║ Operations            │ {:>17} │ {:>17} ║",
+            glommio.operations, tokio.operations
+        );
+        println!(
+            "║ Throughput (ops/s)    │ {:>17.2} │ {:>17.2} ║",
+            glommio.throughput, tokio.throughput
+        );
+        println!(
+            "║ Latency Avg           │ {:>17} │ {:>17} ║",
+            format_duration(glommio.latency_avg),
+            format_duration(tokio.latency_avg)
+        );
+        println!(
+            "║ Latency P50           │ {:>17} │ {:>17} ║",
+            format_duration(glommio.latency_p50),
+            format_duration(tokio.latency_p50)
+        );
+        println!(
+            "║ Latency P95           │ {:>17} │ {:>17} ║",
+            format_duration(glommio.latency_p95),
+            format_duration(tokio.latency_p95)
+        );
+        println!(
+            "║ Latency P99           │ {:>17} │ {:>17} ║",
+            format_duration(glommio.latency_p99),
+            format_duration(tokio.latency_p99)
+        );
+        println!(
+            "║ CPU Usage (%)         │ {:>17.2} │ {:>17.2} ║",
+            glommio.cpu_usage_percent, tokio.cpu_usage_percent
+        );
+        println!(
+            "║ Memory Δ (MB)         │ {:>17.2} │ {:>17.2} ║",
+            glommio.memory_mb, tokio.memory_mb
+        );
         println!("╠═══════════════════════════════════════════════════════════════╣");
 
         let speedup = glommio.throughput / tokio.throughput;
         let winner = if speedup > 1.0 { "Glommio" } else { "Tokio" };
-        let ratio = if speedup > 1.0 { speedup } else { 1.0 / speedup };
+        let ratio = if speedup > 1.0 {
+            speedup
+        } else {
+            1.0 / speedup
+        };
 
         let winner_text = format!("Winner: {winner} ({ratio:.2}x faster)");
         println!("║ {winner_text:<60}  ║");

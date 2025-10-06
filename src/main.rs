@@ -1,9 +1,9 @@
-mod metrics;
 mod glommio_bench;
+mod metrics;
 mod tokio_bench;
 
-use clap::{Parser, ValueEnum};
 use anyhow::Result;
+use clap::{Parser, ValueEnum};
 use metrics::BenchmarkMetrics;
 
 #[derive(Parser)]
@@ -75,9 +75,8 @@ fn run_file_io(operations: u64, export: Option<String>) -> Result<()> {
     println!("Running File I/O benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::file_io_benchmark(operations)?;
-    let tokio_result = tokio::runtime::Runtime::new()?.block_on(
-        tokio_bench::file_io_benchmark(operations)
-    )?;
+    let tokio_result =
+        tokio::runtime::Runtime::new()?.block_on(tokio_bench::file_io_benchmark(operations))?;
 
     BenchmarkMetrics::print_comparison(&glommio_result, &tokio_result);
 
@@ -92,9 +91,8 @@ fn run_cpu_bound(operations: u64, export: Option<String>) -> Result<()> {
     println!("Running CPU-bound benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::cpu_bound_benchmark(operations)?;
-    let tokio_result = tokio::runtime::Runtime::new()?.block_on(
-        tokio_bench::cpu_bound_benchmark(operations)
-    )?;
+    let tokio_result =
+        tokio::runtime::Runtime::new()?.block_on(tokio_bench::cpu_bound_benchmark(operations))?;
 
     BenchmarkMetrics::print_comparison(&glommio_result, &tokio_result);
 
@@ -109,9 +107,8 @@ fn run_task_spawn(operations: u64, export: Option<String>) -> Result<()> {
     println!("Running task spawning benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::task_spawning_benchmark(operations)?;
-    let tokio_result = tokio::runtime::Runtime::new()?.block_on(
-        tokio_bench::task_spawning_benchmark(operations)
-    )?;
+    let tokio_result = tokio::runtime::Runtime::new()?
+        .block_on(tokio_bench::task_spawning_benchmark(operations))?;
 
     BenchmarkMetrics::print_comparison(&glommio_result, &tokio_result);
 
@@ -126,9 +123,8 @@ fn run_mixed(operations: u64, export: Option<String>) -> Result<()> {
     println!("Running mixed workload benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::mixed_workload_benchmark(operations)?;
-    let tokio_result = tokio::runtime::Runtime::new()?.block_on(
-        tokio_bench::mixed_workload_benchmark(operations)
-    )?;
+    let tokio_result = tokio::runtime::Runtime::new()?
+        .block_on(tokio_bench::mixed_workload_benchmark(operations))?;
 
     BenchmarkMetrics::print_comparison(&glommio_result, &tokio_result);
 
@@ -143,9 +139,8 @@ fn run_network_io(operations: u64, export: Option<String>) -> Result<()> {
     println!("Running network I/O benchmark with {operations} operations...");
 
     let glommio_result = glommio_bench::network_io_benchmark(operations)?;
-    let tokio_result = tokio::runtime::Runtime::new()?.block_on(
-        tokio_bench::network_io_benchmark(operations)
-    )?;
+    let tokio_result =
+        tokio::runtime::Runtime::new()?.block_on(tokio_bench::network_io_benchmark(operations))?;
 
     BenchmarkMetrics::print_comparison(&glommio_result, &tokio_result);
 
