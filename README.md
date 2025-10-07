@@ -75,6 +75,32 @@ open target/criterion/report/index.html
 - `warm_up_time(500ms)` - Warmup ridotto
 - Delay di 10ms tra iterazioni per permettere cleanup dei file descriptor
 
+### Differenze tra CLI e Criterion Benchmarks
+
+I risultati possono variare significativamente tra i due metodi di misurazione:
+
+**CLI Benchmarks** (`cargo run --release`):
+- ✅ Più rappresentativi di scenari reali
+- ✅ Misurano latenza end-to-end includendo cold start
+- ✅ Misurano task spawning sequenziale (caso d'uso tipico)
+- ✅ Non beneficiano di warmup artificiale o caching aggressivo
+
+**Criterion Benchmarks** (`cargo bench`):
+- ✅ Misure statisticamente robuste con analisi outlier
+- ✅ Utili per confronti relativi tra iterazioni del codice
+- ✅ Ideali per identificare regressioni di performance
+- ⚠️ Warmup e misurazioni ripetute possono mostrare risultati "ottimistici"
+- ⚠️ Il caching del kernel/filesystem influenza i risultati I/O
+
+**Esempio di differenza (WSL2)**:
+- **Task Spawning (100 ops)**:
+  - CLI: Glommio 3.84ms vs Tokio 126.94ms → **Glommio 33x più veloce**
+  - Criterion: Glommio 2.6ms vs Tokio 1.4ms → **Tokio 1.9x più veloce**
+
+La differenza è dovuta al fatto che il CLI misura la latenza per-task sequenziale (dove Glommio eccelle con ~12µs vs ~1.2ms di Tokio), mentre Criterion beneficia di warmup e parallelizzazione.
+
+**Raccomandazione**: Usa i **benchmark CLI** per valutare le performance reali della tua applicazione.
+
 ## Output Esempio
 
 ```
